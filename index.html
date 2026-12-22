@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>دورك - DORAK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #292929}
+.logo{font-size:38px;font-weight:900;color:#ef303b;letter-spacing:2px}
+.sub{color:#aaa;font-size:12px;margin-top:5px}
+.wallet{background:#191919;border:1px solid #383838;border-radius:14px;padding:13px;margin:15px;display:flex;justify-content:space-between}
+.coins{color:#ffcf45;font-weight:bold}
+main{padding:15px;max-width:520px;margin:auto}
+h2{font-size:23px}
+p{color:#aaa;line-height:1.7}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;padding:14px;background:#e52f3b;color:white;font-weight:bold;width:100%;margin:6px 0;cursor:pointer}
+button.secondary{background:#242424;border:1px solid #444}
+button:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.category{background:#191919;border:1px solid #393939;border-radius:14px;padding:17px;text-align:center;cursor:pointer}
+.category b{display:block;margin-top:8px}
+.panel{background:#171717;border:1px solid #383838;border-radius:17px;padding:18px;margin:13px 0}
+input{width:100%;padding:14px;background:#101010;color:white;border:1px solid #444;border-radius:10px;margin:7px 0}
+.player{padding:12px;background:#242424;border-radius:10px;margin:7px 0;display:flex;justify-content:space-between}
+.question{font-size:23px;line-height:1.7;text-align:center;padding:25px 8px}
+.hidden{display:none!important}
+.small{font-size:12px;color:#999}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">دَوْرَك</div>
+ <div class="sub">اللعب بدأ.. مين عليه الدور؟</div>
+</header>
+
+<div class="wallet">
+ <span>🪙 محفظة DORAK</span>
+ <span class="coins" id="coins">0</span>
+</div>
+
+<main>
+<section id="home">
+ <div class="panel">
+  <h2>🔥 مستعدين للقعدة؟</h2>
+  <p>أسئلة وتحديات وأحكام ومفاجآت.. خلي القعدة تبدأ!</p>
+  <button onclick="show('setup')">ابدأ اللعب</button>
+  <button class="secondary" onclick="show('store')">🛒 المتجر والألعاب</button>
+  <button class="secondary" onclick="dailyReward()">🎁 مكافأة اليوم</button>
+  <button class="secondary" onclick="show('online')">🌐 اللعب أونلاين</button>
+ </div>
+ <div class="panel">
+  <h3>⭐ مميزات دورك</h3>
+  <p>🎲 أسئلة متنوعة<br>🏆 نقاط ومستويات<br>🎁 صناديق مفاجآت<br>🔥 تحديات بين الأصدقاء</p>
+ </div>
+</section>
+
+<section id="setup" class="hidden">
+ <h2>👥 مين موجود في القعدة؟</h2>
+ <div class="panel">
+  <input id="playerName" placeholder="اكتب اسم اللاعب">
+  <button onclick="addPlayer()">+ إضافة لاعب</button>
+  <div id="players"></div>
+  <p class="small">من 2 إلى 10 لاعبين</p>
+  <button onclick="show('categories')">التالي</button>
+ </div>
+ <button class="secondary" onclick="show('home')">رجوع</button>
+</section>
+
+<section id="categories" class="hidden">
+ <h2>🎮 اختار نوع الجولة</h2>
+ <div class="grid">
+  <div class="category" onclick="startGame('مين فينا')">👥<b>مين فينا؟</b></div>
+  <div class="category" onclick="startGame('صراحة')">💬<b>صراحة</b></div>
+  <div class="category" onclick="startGame('تحديات')">⚡<b>تحديات</b></div>
+  <div class="category" onclick="startGame('ذكاء')">🧠<b>ذكاء</b></div>
+  <div class="category" onclick="startGame('أحكام')">🔥<b>أحكام</b></div>
+  <div class="category" onclick="startGame('عشوائي')">🎲<b>عشوائي</b></div>
+ </div>
+ <button class="secondary" onclick="show('setup')">رجوع</button>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="small" id="roundType">نوع الجولة</div>
+  <h2 id="turnName">الدور عليك!</h2>
+  <div class="question" id="question">السؤال هنا</div>
+  <button onclick="completeTurn()">✅ تمت المشاركة</button>
+  <button class="secondary" onclick="skipTurn()">تخطي</button>
+  <p class="small" id="roundInfo"></p>
+ </div>
+ <button class="secondary" onclick="show('home')">إنهاء اللعبة</button>
+</section>
+
+<section id="store" class="hidden">
+ <h2>🛒 متجر دورك</h2>
+ <div class="panel">
+  <h3>🎁 صندوق المفاجآت</h3>
+  <p>افتح صندوقاً واحصل على مكافأة عشوائية.</p>
+  <button onclick="openChest()">فتح الصندوق - 50 عملة</button>
+ </div>
+ <div class="panel">
+  <h3>⚡ تحدي السرعة</h3>
+  <p>افتح لعبة مصغرة جديدة داخل دورك.</p>
+  <button onclick="unlockGame()">فتح اللعبة - 100 عملة</button>
+  <p id="unlockStatus" class="small"></p>
+ </div>
+ <div class="panel">
+  <h3>🎡 مكافأة إضافية</h3>
+  <p>احصل على مكافأة تجريبية يومية.</p>
+  <button onclick="dailyReward()">استلام المكافأة</button>
+ </div>
+ <button class="secondary" onclick="show('home')">رجوع</button>
+</section>
+
+<section id="online" class="hidden">
+ <div class="panel">
+  <h2>🌐 اللعب أونلاين</h2>
+  <p>اللعب أونلاين قيد التجهيز. سنضيف إنشاء الغرف والانضمام بكود ومزامنة اللاعبين بعد ربط خادم اللعبة.</p>
+  <button class="secondary" onclick="show('home')">رجوع</button>
+ </div>
+</section>
+</main>
+
+<footer>DORAK © 2026 - لعبة تجمع الصحاب</footer>
+
+<script>
+let players=[];
+let turn=0;
+let round=0;
+let coins=Number(localStorage.getItem('dorakCoins')||100);
+let unlocked=localStorage.getItem('dorakSpeed')==='yes';
+let lastDaily=localStorage.getItem('dorakDaily')||'';
+
+const cards={
+"مين فينا":[
+"مين أكتر واحد ممكن يضحك في وقت الجد؟",
+"مين أكتر واحد بيتأخر عن المواعيد؟",
+"مين أكتر واحد ممكن ينسى هو كان بيقول إيه؟"
+],
+"صراحة":[
+"إيه أكتر موقف مضحك حصلك؟",
+"إيه مهارة نفسك تتعلمها؟",
+"لو تقدر تسافر أي مكان، تختار فين؟"
+],
+"تحديات":[
+"اتكلم بصوت مذيع أخبار لمدة 20 ثانية.",
+"قل اسم 5 أكلات في 10 ثواني.",
+"مثّل شخصية كرتونية وخلي أصحابك يخمنوا."
+],
+"ذكاء":[
+"ما الشيء الذي كلما أخذت منه كبر؟",
+"كم شهر في السنة يحتوي على 28 يوماً؟",
+"ما العدد التالي: 2، 4، 8، 16؟"
+],
+"أحكام":[
+"قل جملة صعبة بسرعة 3 مرات.",
+"اعمل إعلاناً مضحكاً عن كوب ماء.",
+"قل جملة عادية بصوت روبوت."
+]
+};
+
+function updateCoins(){
+ document.getElementById('coins').textContent=coins;
+ localStorage.setItem('dorakCoins',coins);
+}
+updateCoins();
+
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+function addPlayer(){
+ let input=document.getElementById('playerName');
+ let name=input.value.trim();
+ if(!name)return alert('اكتب اسم اللاعب أولاً');
+ if(players.length>=10)return alert('الحد الأقصى 10 لاعبين');
+ players.push(name);
+ input.value='';
+ renderPlayers();
+}
+
+function renderPlayers(){
+ document.getElementById('players').innerHTML=players.map((p,i)=>
+ `<div class="player">${i+1}. ${p}<span onclick="removePlayer(${i})">✖</span></div>`
+ ).join('');
+}
+
+function removePlayer(i){
+ players.splice(i,1);
+ renderPlayers();
+}
+
+function startGame(type){
+ if(players.length<2)return alert('أضف لاعبين على الأقل');
+ window.gameType=type;
+ turn=Math.floor(Math.random()*players.length);
+ round=0;
+ nextQuestion();
+ show('game');
+}
+
+function nextQuestion(){
+ let types=Object.keys(cards);
+ let type=window.gameType==='عشوائي'
+ ?types[Math.floor(Math.random()*types.length)]
+ :window.gameType;
+ let list=cards[type];
+ let q=list[Math.floor(Math.random()*list.length)];
+ document.getElementById('roundType').textContent='🎯 '+type;
+ document.getElementById('turnName').textContent='دور '+players[turn];
+ document.getElementById('question').textContent=q;
+ document.getElementById('roundInfo').textContent='الجولة '+(round+1);
+}
+
+function completeTurn(){
+ coins+=5;
+ updateCoins();
+ nextTurn();
+}
+
+function skipTurn(){
+ nextTurn();
+}
+
+function nextTurn(){
+ round++;
+ turn=(turn+1)%players.length;
+ nextQuestion();
+}
+
+function dailyReward(){
+ let today=new Date().toDateString();
+ if(lastDaily===today)return alert('استلمت مكافأة اليوم بالفعل!');
+ lastDaily=today;
+ localStorage.setItem('dorakDaily',today);
+ coins+=20;
+ updateCoins();
+ alert('🎉 حصلت على 20 عملة!');
+}
+
+function openChest(){
+ if(coins<50)return alert('تحتاج 50 عملة لفتح الصندوق');
+ coins-=50;
+ let reward=[10,20,30,50,100][Math.floor(Math.random()*5)];
+ coins+=reward;
+ updateCoins();
+ alert('🎁 حصلت على '+reward+' عملة!');
+}
+
+function unlockGame(){
+ if(unlocked)return alert('تحدي السرعة مفتوح بالفعل!');
+ if(coins<100)return alert('تحتاج 100 عملة');
+ coins-=100;
+ unlocked=true;
+ localStorage.setItem('dorakSpeed','yes');
+ updateCoins();
+ document.getElementById('unlockStatus').textContent='🎉 تم فتح تحدي السرعة!';
+ alert('تم فتح اللعبة الإضافية!');
+}
+</script>
+</body>
+</html>
