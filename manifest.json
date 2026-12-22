@@ -1,0 +1,13 @@
+{
+  "name": "DORAK - دورك",
+  "short_name": "دورك",
+  "description": "لعبة جماعية ممتعة بين الأصدقاء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909"
+}
